@@ -2,8 +2,8 @@
 # Creates a monorepo from the templates in one command:
 #
 #   curl -fsSL https://raw.githubusercontent.com/LiuAnBoy/project-templates/master/monorepo.sh \
-#     | bash -s -- <project> <next|vite> <plain|antd|mui|heroui> <nest|fastify|fastapi> \
-#       [--dashboard <next|vite> <plain|antd|mui|heroui>] [--data <store>[,redis]] [--no-docker]
+#     | bash -s -- <project> <next|vite> <plain|antd|mui|heroui|shadcn> <nest|fastify|fastapi> \
+#       [--dashboard <next|vite> <plain|antd|mui|heroui|shadcn>] [--data <store>[,redis]] [--no-docker]
 #
 # --data picks the data store of the server once, when the project is created:
 # postgres, sqlite, mysql, redis, postgres,redis, sqlite,redis or mysql,redis
@@ -42,8 +42,8 @@ TOP="project-templates-master"
 # pt_usage: print the usage text.
 pt_usage() {
   cat >&2 <<'EOF'
-usage: monorepo.sh <project> <next|vite> <plain|antd|mui|heroui> <nest|fastify|fastapi>
-                   [--dashboard <next|vite> <plain|antd|mui|heroui>]
+usage: monorepo.sh <project> <next|vite> <plain|antd|mui|heroui|shadcn> <nest|fastify|fastapi>
+                   [--dashboard <next|vite> <plain|antd|mui|heroui|shadcn>]
                    [--data <postgres|sqlite|mysql|redis|postgres,redis|sqlite,redis|mysql,redis>]
                    [--no-docker]
 EOF
@@ -332,11 +332,11 @@ pt_main() {
       ;;
   esac
   pt_choice "$web_fw" next vite || { pt_fail "unknown web framework \"$web_fw\" (next or vite)"; return 2; }
-  pt_choice "$web_ui" plain antd mui heroui || { pt_fail "unknown UI choice \"$web_ui\" (plain, antd, mui or heroui)"; return 2; }
+  pt_choice "$web_ui" plain antd mui heroui shadcn || { pt_fail "unknown UI choice \"$web_ui\" (plain, antd, mui, heroui or shadcn)"; return 2; }
   pt_choice "$server" nest fastify fastapi || { pt_fail "unknown server \"$server\" (nest, fastify or fastapi)"; return 2; }
   if [ -n "$dash_fw" ]; then
     pt_choice "$dash_fw" next vite || { pt_fail "unknown dashboard framework \"$dash_fw\" (next or vite)"; return 2; }
-    pt_choice "$dash_ui" plain antd mui heroui || { pt_fail "unknown dashboard UI choice \"$dash_ui\" (plain, antd, mui or heroui)"; return 2; }
+    pt_choice "$dash_ui" plain antd mui heroui shadcn || { pt_fail "unknown dashboard UI choice \"$dash_ui\" (plain, antd, mui, heroui or shadcn)"; return 2; }
   fi
   if [ "$data_given" -eq 1 ]; then
     pt_choice "$data" postgres sqlite mysql redis postgres,redis sqlite,redis mysql,redis || { pt_fail "unknown data choice \"$data\" (postgres, sqlite, mysql, redis, postgres,redis, sqlite,redis or mysql,redis)"; return 2; }

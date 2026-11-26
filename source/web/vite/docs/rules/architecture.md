@@ -96,7 +96,7 @@ The default names are `web` for the public site and `dashboard` for the signed-i
 - Nest the routes under two layout routes, `web` and `dashboard`, each rendering its own chrome and an `Outlet`. Each module exports its own route array, and `app/router.tsx` spreads the arrays under the right layout.
 - Load the dashboard routes with `React.lazy` so the dashboard ships as its own chunk and the public pages do not download it.
 - Dashboard code still reaches the browser, as any chunk does. A layout or a route guard only shapes the screen, so the API must enforce every permission.
-- A separate `dashboard/` app beside `web/` is created with `monorepo.sh <project> <web> <ui> <server> --dashboard <next|vite> <plain|antd|mui|heroui>`. Choose it when the frameworks or the deployment differ, when the dashboard needs its own domain or an intranet, or when the public site must not carry the dashboard's UI weight. One app stays the default.
+- A separate `dashboard/` app beside `web/` is created with `monorepo.sh <project> <web> <ui> <server> --dashboard <next|vite> <plain|antd|mui|heroui|shadcn>`. Choose it when the frameworks or the deployment differ, when the dashboard needs its own domain or an intranet, or when the public site must not carry the dashboard's UI weight. One app stays the default.
 
 ## Authentication is not included
 

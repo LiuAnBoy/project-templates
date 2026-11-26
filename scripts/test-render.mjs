@@ -1191,6 +1191,29 @@ test('guard on real output: the web .env.example holds its old lines unchanged, 
   }
 });
 
+/**
+ * Reads the UI choice lists that `monorepo.sh` validates, from its real text.
+ *
+ * @param {string} text The content of monorepo.sh.
+ * @returns {{ web: string[] | null, dashboard: string[] | null }} The words of each list.
+ */
+function composerUiLists(text) {
+  const list = (variable) => {
+    const match = new RegExp(`pt_choice "\\$${variable}" ((?:[a-z]+ )+)\\|\\|`).exec(text);
+    return match ? match[1].trim().split(' ') : null;
+  };
+  return { web: list('web_ui'), dashboard: list('dash_ui') };
+}
+
+test('guard on real output: both UI lists of monorepo.sh are plain plus every UI library of recipes.mjs', async () => {
+  const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+  const { UI_LIBRARIES } = await loadRecipes();
+  const expected = ['plain', ...UI_LIBRARIES];
+  const lists = composerUiLists(fs.readFileSync(path.join(root, 'monorepo.sh'), 'utf8'));
+  assert.deepEqual(lists.web, expected, 'monorepo.sh: the web UI list of pt_choice drifted from UI_LIBRARIES');
+  assert.deepEqual(lists.dashboard, expected, 'monorepo.sh: the dashboard UI list of pt_choice drifted from UI_LIBRARIES');
+});
+
 test('guard on real output: every web template lints and scans accessibility', () => {
   const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
   for (const framework of ['next', 'vite']) {

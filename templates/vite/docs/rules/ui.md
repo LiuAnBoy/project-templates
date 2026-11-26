@@ -16,7 +16,7 @@ Every site-wide colour, font, radius and spacing value comes from `src/shared/st
 
 ## Choosing a UI library
 
-A UI library is chosen when the project is created, as an overlay: the project template repository holds one overlay per framework and library (`next-antd`, `next-mui`, `next-heroui`, `vite-antd`, `vite-mui`, `vite-heroui`). Extracting it over a fresh copy of this template and running `pnpm install` replaces the files it needs, including `UiProvider.tsx` and `useNotification.ts`, and brings the library's theme, documents and tests. An overlay is never applied to a project already in development.
+A UI library is chosen when the project is created, as an overlay: the project template repository holds one overlay per framework and library (`next-antd`, `next-mui`, `next-heroui`, `next-shadcn`, `vite-antd`, `vite-mui`, `vite-heroui`, `vite-shadcn`). Extracting it over a fresh copy of this template and running `pnpm install` replaces the files it needs, including `UiProvider.tsx` and `useNotification.ts`, and brings the library's theme, documents and tests. An overlay is never applied to a project already in development.
 
 For a project that is already past creation, or a library with no overlay, add the library by hand, choosing one library for the whole app, in one change:
 
