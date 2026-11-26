@@ -1165,7 +1165,7 @@ test('guard on real output: the guards report a secret argument, a missing ignor
   assert.equal(checkNodeMajor(real, '22\n', 'real').length, 2);
 });
 
-test('guard on real output: the web .env.example holds its old lines unchanged, then only the Docker lines', () => {
+test('guard on real output: the web .env.example holds its old lines unchanged, then only the Docker lines', async () => {
   const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
   const old = {
     next:
@@ -1183,7 +1183,8 @@ test('guard on real output: the web .env.example holds its old lines unchanged, 
   for (const framework of Object.keys(old)) {
     assert.equal(read(`templates/${framework}/.env.example`), `${old[framework]}\n${docker}\n`, framework);
   }
-  for (const overlay of ['next-antd', 'next-mui', 'next-heroui', 'vite-antd', 'vite-mui', 'vite-heroui']) {
+  const { WEB_FRAMEWORKS, UI_LIBRARIES } = await loadRecipes();
+  for (const overlay of WEB_FRAMEWORKS.flatMap((framework) => UI_LIBRARIES.map((ui) => `${framework}-${ui}`))) {
     const base = overlay.split('-')[0];
     assert.equal(read(`overlays/${overlay}/.env.example`), read(`templates/${base}/.env.example`), overlay);
     assert.equal(read(`overlays/${overlay}/docs/README.md`), read(`templates/${base}/docs/README.md`), overlay);
