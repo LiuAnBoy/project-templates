@@ -10,6 +10,8 @@ const tags = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
 for (const route of routes) {
   test(`${route} has no accessibility violations`, async ({ page }) => {
     await page.goto(route);
+    // A scan of a page that has not rendered yet finds nothing and passes.
+    await expect(page.getByRole('main')).toBeVisible();
     const results = await new AxeBuilder({ page }).withTags(tags).analyze();
     expect(results.violations).toEqual([]);
   });
