@@ -105,7 +105,7 @@ The default names are `web` for the public site and `dashboard` for the signed-i
 - Use route groups `app/(web)/` and `app/(dashboard)/`, each with its own `layout.tsx` that carries chrome only (header, navigation). Do not use other example names such as `(public)`.
 - A layout never decides who may see a page. Access is checked in `proxy.ts` and again at the data access, as the steps in "Authentication is not included" say.
 - Modules stay under `modules/<feature>/`; a route file of either group renders one module component.
-- A separate `dashboard/` app beside `web/` is created with `monorepo.sh <project> <web> <ui> <server> --dashboard <next|vite> <plain|antd|mui|heroui>`. Choose it when the frameworks or the deployment differ, when the dashboard needs its own domain or an intranet, or when the public site must not carry the dashboard's UI weight. One app stays the default.
+- A separate `dashboard/` app beside `web/` is created with `monorepo.sh <project> <web> <ui> <server> --dashboard <next|vite> <plain|antd|mui|heroui|shadcn>`. Choose it when the frameworks or the deployment differ, when the dashboard needs its own domain or an intranet, or when the public site must not carry the dashboard's UI weight. One app stays the default.
 
 ## Authentication is not included
 

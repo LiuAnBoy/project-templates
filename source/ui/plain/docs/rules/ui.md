@@ -16,7 +16,7 @@ Every site-wide colour, font, radius and spacing value comes from `src/shared/st
 
 ## Choosing a UI library
 
-A UI library is chosen when the project is created, as an overlay: the project template repository holds one overlay per framework and library (`next-antd`, `next-mui`, `next-heroui`, `vite-antd`, `vite-mui`, `vite-heroui`). Extracting it over a fresh copy of this template and running `pnpm install` replaces the files it needs, including `UiProvider.tsx` and `useNotification.ts`, and brings the library's theme, documents and tests. An overlay is never applied to a project already in development.
+A UI library is chosen when the project is created, as an overlay: the project template repository holds one overlay per framework and library (`next-antd`, `next-mui`, `next-heroui`, `next-shadcn`, `vite-antd`, `vite-mui`, `vite-heroui`, `vite-shadcn`). Extracting it over a fresh copy of this template and running `pnpm install` replaces the files it needs, including `UiProvider.tsx` and `useNotification.ts`, and brings the library's theme, documents and tests. An overlay is never applied to a project already in development.
 
 For a project that is already past creation, or a library with no overlay, add the library by hand, choosing one library for the whole app, in one change:
 
@@ -45,6 +45,16 @@ export interface Notification {
 - Keep the returned object stable between renders, since components use it as an effect dependency.
 - The hook needs the `UiProvider` mounted above it and throws without one. Tests that render a component using the hook use `renderWithProviders` (see `testing.md`).
 - The hook has its page `docs/components/useNotification.md` and an entry in `docs/components/README.md`.
+
+## Accessibility
+
+Without a library the markup is plain HTML elements, so WCAG 2.2 AA is met by the elements you choose. The checks that enforce it are in `testing.md`.
+
+- Names, labels and roles come from the native element and nothing else supplies them. A `button` or `a` has its role and keyboard behaviour; an icon-only one gets an `aria-label`. Every form field has a `label` tied to it (`htmlFor` and `id`, or the label wrapping the input); an error message is tied to its field with `aria-describedby` and the field carries `aria-invalid`. A dialog is a native `dialog` opened with `showModal()` and named with `aria-labelledby`.
+- Focus and keyboard: `global.css` sets no focus style, so the browser's own focus indicator shows. Do not write `outline: none` without a replacement; a replacement indicator keeps 3:1 against the colours around it.
+- Contrast: text meets 4.5:1 and interface parts such as borders of controls and icons meet 3:1. The palette in `theme.ts` today: `text` is 17.85:1 on `background`, `textSecondary` is 7.58:1 on `background` and 7.24:1 on `surface`, and `primary` is 5.17:1 on `background` and 4.94:1 on `surface`. `success` (3.15:1 on `surface`) and `warning` (3.04:1) meet the 3:1 for interface parts only, so use them for borders and icons and never as a text colour; `danger` is 4.62:1 on `surface`. Check a new colour pair before it enters `theme.ts`.
+- Target size: a pointer target is at least 24 by 24 CSS pixels. The scan reports one that is smaller.
+- Notifications: `UiProvider` keeps one `aria-live="polite"` region mounted and adds each message to it, so screen readers announce a message without moving focus. A message has no role and no close control and leaves after four seconds. The kind (success, error, warning, info) shows only as the accent colour and is not announced, so the message text says what happened.
 
 ## Forms
 

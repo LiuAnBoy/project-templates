@@ -1,6 +1,6 @@
 # project-templates
 
-前端與後端的起始範本，加上一個一行指令就能建立的 monorepo。每個範本都是 `templates/` 底下一個完整、能單獨執行的目錄，用一條 `curl | tar` 就能取得；UI 元件庫（Ant Design、MUI、HeroUI）是 `overlays/` 底下的目錄，疊在 Web 範本上。
+前端與後端的起始範本，加上一個一行指令就能建立的 monorepo。每個範本都是 `templates/` 底下一個完整、能單獨執行的目錄，用一條 `curl | tar` 就能取得；UI 元件庫（Ant Design、MUI、HeroUI、shadcn/ui）是 `overlays/` 底下的目錄，疊在 Web 範本上。
 
 這個 repo 必須是公開的：`codeload.github.com` 與 `raw.githubusercontent.com` 都不會在沒有 token 的情況下提供私人 repo，下面的指令也就無法使用。主幹是 `master`，指令都依賴這個名稱。
 
@@ -19,6 +19,8 @@
 
 Web 範本的首頁顯示 `Welcome`，並已備好錯誤頁與 404、通知 hook `useNotification`（`success`、`error`、`warning`、`info`）、測試用的 `renderWithProviders` 與 `matchMedia` stub；Next.js 另有設定頁面 metadata 的 `pageMetadata`。
 
+每個 Web 範本（含套用 UI overlay 之後）都強制無障礙：ESLint 以 `eslint-plugin-jsx-a11y` 檢查 JSX，Playwright 的 `tests/e2e/a11y.spec.ts` 以 axe 掃描首頁與 404 頁，依 WCAG 2.2 AA 的規則標籤，有違規就失敗。新增路由時要把它加進該測試的路由清單；`docs/rules/ui.md` 的 `## Accessibility` 寫明規則，`check-docs.mjs` 也要求這一節存在。
+
 後端的路由都在 `/api/v1/` 底下，只有健康檢查例外：
 
 - `GET /api/v1/hello` 回傳 `{"success":true,"payload":{"data":{"message":"hello world!!"}}}`。
@@ -28,21 +30,22 @@ Web 範本的首頁顯示 `Welcome`，並已備好錯誤頁與 404、通知 hook
 
 ## UI overlay
 
-| Overlay                                          | 元件庫                |
-| ------------------------------------------------ | --------------------- |
-| `next-antd`、`vite-antd`                         | Ant Design 6          |
-| `next-mui`、`vite-mui`                           | MUI 9                 |
-| `next-heroui`、`vite-heroui`                     | HeroUI 3（Tailwind 4）|
+| Overlay                                          | 元件庫                                 |
+| ------------------------------------------------ | -------------------------------------- |
+| `next-antd`、`vite-antd`                         | Ant Design 6                           |
+| `next-mui`、`vite-mui`                           | MUI 9                                  |
+| `next-heroui`、`vite-heroui`                     | HeroUI 3（Tailwind 4）                 |
+| `next-shadcn`、`vite-shadcn`                     | shadcn/ui（Radix 元件、Tailwind 4）    |
 
 Overlay 在**建立專案時**套用一次，不是安裝到已在開發的專案上。它只含元件庫需要覆蓋的檔案、完整的 `package.json` 與 `pnpm-lock.yaml`（基底與元件庫一起鎖定），所以解開後就是設定完成、相依樹已驗證的專案。沒有安裝程式，也沒有合併，只有覆蓋。
 
 套用一個 overlay 會放進專案的東西：
 
 - `shared/providers/UiProvider.tsx`：掛上該元件庫的 provider（取代基底的版本）。
-- `shared/hooks/useNotification.ts`：同樣四個方法，改用該元件庫的通知（antd 用 `App.useApp`、MUI 用 notistack、HeroUI 用 `toast`），呼叫端不用改，附測試。
+- `shared/hooks/useNotification.ts`：同樣四個方法，改用該元件庫的通知（antd 用 `App.useApp`、MUI 用 notistack、HeroUI 用 `toast`、shadcn 用 sonner），呼叫端不用改，附測試。
 - `shared/styles/theme.ts`：整站唯一的樣式來源（顏色、字型、圓角；要共用的間距也放這裡），元件庫的 theme 從這裡取值。
 - 以該元件庫自己的元件渲染的首頁 `Welcome`，以及一個 Playwright 測試，斷言只有該元件庫的樣式表才會產生的計算樣式。
-- Next.js 所需的設定（例如樣式註冊的 layout）與 HeroUI 的 PostCSS 設定。
+- Next.js 所需的設定（例如樣式註冊的 layout）、HeroUI 與 shadcn 的 PostCSS 設定（Tailwind 4），以及 shadcn 依框架不同的 `components.json`。shadcn 的元件原始碼放在 `src/shared/components/ui/`，由專案自己維護，`cn` 在 `src/shared/utils/cn.ts`。
 - 文件：`docs/rules/ui.md`（該元件庫的使用規則）、`docs/styles.md`、`docs/components/README.md`、`docs/components/useNotification.md`，以及 overlay 版的 `AGENTS.md`。
 
 ## 三個一行指令
@@ -61,14 +64,14 @@ cd <name>
 在上面取得的 Web 專案裡執行，接著安裝：
 
 ```sh
-curl https://codeload.github.com/LiuAnBoy/project-templates/tar.gz/master | tar -xz --strip=3 project-templates-master/overlays/<next|vite>-<antd|mui|heroui>
+curl https://codeload.github.com/LiuAnBoy/project-templates/tar.gz/master | tar -xz --strip=3 project-templates-master/overlays/<next|vite>-<antd|mui|heroui|shadcn>
 pnpm install
 ```
 
 ### 一次建立 monorepo
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/LiuAnBoy/project-templates/master/monorepo.sh | bash -s -- <project> <next|vite> <plain|antd|mui|heroui> <nest|fastify|fastapi> [--dashboard <next|vite> <plain|antd|mui|heroui>] [--data <postgres|sqlite|mysql|redis|postgres,redis|sqlite,redis|mysql,redis>] [--no-docker]
+curl -fsSL https://raw.githubusercontent.com/LiuAnBoy/project-templates/master/monorepo.sh | bash -s -- <project> <next|vite> <plain|antd|mui|heroui|shadcn> <nest|fastify|fastapi> [--dashboard <next|vite> <plain|antd|mui|heroui|shadcn>] [--data <postgres|sqlite|mysql|redis|postgres,redis|sqlite,redis|mysql,redis>] [--no-docker]
 ```
 
 結果是 `<project>/`，內含 `web/`、`server/`、`docs/`，選 Node 後端時還有 `contract/`；加上 `--dashboard` 會多一個 `dashboard/`，建法與 `web/` 相同；加上 `--data` 會把該資料 overlay 疊在 `server/` 上（見「資料庫」）。`plain` 表示不套用 overlay。專案同時備好 Docker：根目錄有 `docker-compose.yml`、`.dockerignore` 與 `.env.example`，每個部分有自己的 `Dockerfile`（見「Docker」）；加上 `--no-docker` 就一個都不放。

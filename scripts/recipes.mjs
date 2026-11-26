@@ -10,7 +10,7 @@
  *   web/common            files shared by both web bases
  *   web/next, web/vite    framework layer
  *   ui/plain              the documents of a base project, which has no UI library
- *   ui/<lib>/common       part of a UI overlay shared by both frameworks (antd, mui, heroui)
+ *   ui/<lib>/common       part of a UI overlay shared by both frameworks (antd, mui, heroui, shadcn)
  *   ui/<lib>/<framework>  part of a UI overlay that only one framework needs (optional)
  *   server/common         files shared by all three backends
  *   server/node           files shared by the Node backends (nest, fastify)
@@ -41,7 +41,7 @@ import { DOCKER_FRAGMENT_NAMES } from './docker-blocks.mjs';
 export const WEB_FRAMEWORKS = ['next', 'vite'];
 
 /** @type {readonly string[]} */
-export const UI_LIBRARIES = ['antd', 'mui', 'heroui'];
+export const UI_LIBRARIES = ['antd', 'mui', 'heroui', 'shadcn'];
 
 /** @type {Record<string, string[]>} Standalone templates. */
 export const recipes = {};
@@ -87,6 +87,7 @@ const FRAMEWORK_LAYERS = {
   antd: ['next'],
   mui: ['next'],
   heroui: [],
+  shadcn: ['next', 'vite'],
 };
 
 /** @type {Record<string, {base: string, layers: string[]}>} UI overlays. */

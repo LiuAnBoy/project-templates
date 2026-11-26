@@ -36,6 +36,18 @@ export interface Notification {
 - The hook reads `App.useApp()`, so it needs `UiProvider` above it. A test that renders a component using the hook renders it inside `UiProvider`; antd also needs `window.matchMedia`, which jsdom lacks, so such a test defines a stub as `useNotification.test.tsx` does.
 - The returned object is memoised, so it is safe as an effect dependency.
 
+## Accessibility
+
+WCAG 2.2 AA is met with antd's components as follows (checked against `antd` 6.7.0). The checks that enforce it are in `testing.md`.
+
+- Form fields: a `Form.Item` with `name` gives its field an `id`, ties its `label` to the field, and sets `aria-required` for a required rule, `aria-invalid` when it shows an error and `aria-describedby` to its help or error text. Every `Form.Item` therefore carries a `label`; a field with no visible label gets an `aria-label` on the control.
+- Icon-only controls: antd adds no accessible name to a `Button` that holds only an icon. Pass `aria-label` on it, and on any other control that shows only an icon.
+- Dialogs: `Modal` (and `modal` from `App.useApp()`) renders `role="dialog"` and `aria-modal="true"`, and names itself from its `title` through `aria-labelledby`, so every modal gets a `title`. Focus is held inside the open modal, Escape closes it, and focus returns to the control that opened it. Do not turn off `keyboard` or `focusTriggerAfterClose`.
+- Focus: antd draws its own `:focus-visible` outline. Do not remove it with global CSS; the rule above already forbids overriding antd classes.
+- Contrast: text meets 4.5:1 and interface parts meet 3:1. In `theme.ts`, `text` is 15.97:1 on `background` and 15.27:1 on `surface`, and `textSecondary` is 7.58:1 on `background` and 7.24:1 on `surface`. `primary` (`#1677ff`) is 4.10:1 on `background`: it meets 3:1 for interface parts but not 4.5:1 for text. Do not set text in `colorPrimary`, and do not put white text on a primary-filled `Button`, unless `palette.primary` is darkened in `theme.ts` in the same change. `border` (`#e2e8f0`) is 1.23:1 on `background`, below 3:1, and `appTheme` passes it to antd as `colorBorder`, the outline of every `Input`, `Select` and other field. It is enough for a divider, which is decorative, and not for a field whose border is its only boundary: the change that adds the first form gives fields a border colour that reaches 3:1, in `theme.ts`. The scan does not report it, because axe checks the contrast of text only.
+- Target size: a pointer target is at least 24 by 24 CSS pixels. The scan reports one that is smaller.
+- Notifications: each `notification.*` call opens an element with `role="alert"`, which screen readers announce at once, and a close button named from the locale's "close" text. The hook passes the message as the `title` and sets no description. A notification lasts 4.5 seconds, and hovering it pauses the timer.
+
 ## Forms
 
 Use antd's `Form` and `Form.Item` with `name` and `rules`; keep `Form.useForm()` in the component and call the mutation from the submit handler. Show the server's `message` through the notification hook with `getErrorMessage`.

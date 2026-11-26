@@ -35,6 +35,18 @@ export interface Notification {
 - The hook needs `SnackbarProvider` above it, which `UiProvider` mounts. A test that renders a component using the hook renders it inside `UiProvider`.
 - The returned object is memoised, so it is safe as an effect dependency.
 
+## Accessibility
+
+WCAG 2.2 AA is met with MUI's components as follows (checked against `@mui/material` 9.5.0 and `notistack` 3.0.2). The checks that enforce it are in `testing.md`.
+
+- Form fields: `TextField` generates an `id` when none is given, ties its `label` to the input, ties `helperText` to the input with `aria-describedby`, and sets `aria-invalid` from `error`. Every `TextField` carries a `label`; one with no visible label gets an `aria-label` on its input element.
+- Icon-only controls: `IconButton` adds no accessible name. Pass `aria-label` on it, and on any other control that shows only an icon.
+- Dialogs: `Dialog` renders `role="dialog"` and `aria-modal="true"`, but names nothing: pass `aria-labelledby` (the id of the `DialogTitle`) and, when there is body text, `aria-describedby`. The modal holds focus inside while open, Escape closes it and focus returns to the control that opened it. Do not set `disableEscapeKeyDown` or `disableRestoreFocus` without another way to close and to return focus.
+- Focus: MUI's buttons and inputs draw their own focus state. Do not remove it with `sx` or global CSS.
+- Contrast: text meets 4.5:1 and interface parts meet 3:1. In `theme.ts`, `text` is 15.97:1 on `background` and 15.27:1 on `surface`, `textSecondary` is 7.58:1 on `background` and 7.24:1 on `surface`, and `primary` is 6.57:1 on `background` and 6.28:1 on `surface`. Snackbar colours are not in `theme.ts`: notistack paints each variant with its own fixed background under white 14-pixel text, and the contrast is 13.01:1 for the default variant, 4.98:1 for `error`, 3.30:1 for `success`, 3.12:1 for `info` and 2.16:1 for `warning`. The last three are below the 4.5:1 that text needs, so a project that shows those variants gives them colours that reach 4.5:1 against their text, in one place.
+- Target size: a pointer target is at least 24 by 24 CSS pixels. The scan reports one that is smaller.
+- Notifications: notistack renders each snackbar with `role="alert"`, which screen readers announce at once. `UiProvider` shows at most three and hides each after four seconds. The hook adds no action or close control, so a snackbar leaves only by timing out.
+
 ## Forms
 
 Add `react-hook-form`, `@hookform/resolvers` and `zod` with the first form. Use `react-hook-form` with a zod schema through `zodResolver` from `@hookform/resolvers/zod`. Wrap each `TextField` in `Controller` and feed `error` and `helperText` from the field state. Keep field validation in the schema and show the server's `message` through the notification hook with `getErrorMessage`.

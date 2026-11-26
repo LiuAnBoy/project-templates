@@ -18,7 +18,8 @@
 #   5. every template, extracted from that archive with the README's tar flags
 #      into an empty directory: check-template, live-check, check-docs, then
 #      `git init` there and `git check-ignore .env`
-#   6. monorepo.sh against the archive, five compositions: install, check-docs,
+#   6. monorepo.sh against the archive, five compositions (the fourth, `next shadcn fastify --data sqlite`,
+#      covers shadcn through the composer): install, check-docs,
 #      typecheck, then both sides started and /api/v1/hello curled through the
 #      web port(s) with the whole envelope asserted. Two of them carry a store: with
 #      `--data sqlite` the server's .env is written and the database migrated; with
@@ -531,7 +532,7 @@ ARCH="$WORK/archive.tar.gz"
 step "archive" bash "$ROOT/scripts/make-archive.sh" "$ARCH"
 export ARCHIVE="$ARCH"
 
-step "overlays" bash "$ROOT/scripts/check-overlays.sh" next-antd next-mui next-heroui vite-antd vite-mui vite-heroui
+step "overlays" bash "$ROOT/scripts/check-overlays.sh" next-antd next-mui next-heroui next-shadcn vite-antd vite-mui vite-heroui vite-shadcn
 step "data overlays" data_overlays
 
 for template in next vite nest fastify fastapi workspace; do
@@ -541,7 +542,7 @@ done
 step "monorepo next antd nest" compose_and_run first 1 3000 -- next antd nest
 step "monorepo vite plain fastapi" compose_and_run second 0 15173 -- vite plain fastapi
 step "monorepo next plain nest with dashboard next antd" compose_and_run third 0 3000 3001 -- next plain nest --dashboard next antd
-step "monorepo next plain fastify with sqlite" compose_and_run fourth 0 3000 -- next plain fastify --data sqlite
+step "monorepo next shadcn fastify with sqlite" compose_and_run fourth 0 3000 -- next shadcn fastify --data sqlite
 step "monorepo vite plain fastapi with postgres and redis" compose_and_run fifth 0 15173 -- vite plain fastapi --data postgres,redis
 step "monorepo refusals" check_refusals
 step "monorepo without Docker" check_no_docker

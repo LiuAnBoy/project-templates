@@ -1165,7 +1165,7 @@ test('guard on real output: the guards report a secret argument, a missing ignor
   assert.equal(checkNodeMajor(real, '22\n', 'real').length, 2);
 });
 
-test('guard on real output: the web .env.example holds its old lines unchanged, then only the Docker lines', () => {
+test('guard on real output: the web .env.example holds its old lines unchanged, then only the Docker lines', async () => {
   const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
   const old = {
     next:
@@ -1183,10 +1183,47 @@ test('guard on real output: the web .env.example holds its old lines unchanged, 
   for (const framework of Object.keys(old)) {
     assert.equal(read(`templates/${framework}/.env.example`), `${old[framework]}\n${docker}\n`, framework);
   }
-  for (const overlay of ['next-antd', 'next-mui', 'next-heroui', 'vite-antd', 'vite-mui', 'vite-heroui']) {
+  const { WEB_FRAMEWORKS, UI_LIBRARIES } = await loadRecipes();
+  for (const overlay of WEB_FRAMEWORKS.flatMap((framework) => UI_LIBRARIES.map((ui) => `${framework}-${ui}`))) {
     const base = overlay.split('-')[0];
     assert.equal(read(`overlays/${overlay}/.env.example`), read(`templates/${base}/.env.example`), overlay);
     assert.equal(read(`overlays/${overlay}/docs/README.md`), read(`templates/${base}/docs/README.md`), overlay);
+  }
+});
+
+/**
+ * Reads the UI choice lists that `monorepo.sh` validates, from its real text.
+ *
+ * @param {string} text The content of monorepo.sh.
+ * @returns {{ web: string[] | null, dashboard: string[] | null }} The words of each list.
+ */
+function composerUiLists(text) {
+  const list = (variable) => {
+    const match = new RegExp(`pt_choice "\\$${variable}" ((?:[a-z]+ )+)\\|\\|`).exec(text);
+    return match ? match[1].trim().split(' ') : null;
+  };
+  return { web: list('web_ui'), dashboard: list('dash_ui') };
+}
+
+test('guard on real output: both UI lists of monorepo.sh are plain plus every UI library of recipes.mjs', async () => {
+  const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+  const { UI_LIBRARIES } = await loadRecipes();
+  const expected = ['plain', ...UI_LIBRARIES];
+  const lists = composerUiLists(fs.readFileSync(path.join(root, 'monorepo.sh'), 'utf8'));
+  assert.deepEqual(lists.web, expected, 'monorepo.sh: the web UI list of pt_choice drifted from UI_LIBRARIES');
+  assert.deepEqual(lists.dashboard, expected, 'monorepo.sh: the dashboard UI list of pt_choice drifted from UI_LIBRARIES');
+});
+
+test('guard on real output: every web template lints and scans accessibility', () => {
+  const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+  for (const framework of ['next', 'vite']) {
+    const dir = path.join(root, 'templates', framework);
+    const manifest = JSON.parse(fs.readFileSync(path.join(dir, 'package.json'), 'utf8'));
+    assert.match(fs.readFileSync(path.join(dir, 'eslint.config.mjs'), 'utf8'), /jsx-a11y/, `${framework}: eslint.config.mjs names jsx-a11y`);
+    for (const name of ['@axe-core/playwright', 'eslint-plugin-jsx-a11y']) {
+      assert.match(manifest.devDependencies?.[name] ?? '', /^\d+\.\d+\.\d+$/, `${framework}: ${name} is pinned exactly`);
+    }
+    assert.ok(fs.existsSync(path.join(dir, 'tests/e2e/a11y.spec.ts')), `${framework}: tests/e2e/a11y.spec.ts exists`);
   }
 });
 

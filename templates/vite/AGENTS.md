@@ -10,7 +10,7 @@ The rules in `docs/rules/` govern all new code here. Read this file, then the pa
 - Every wire key is snake_case; api functions and types keep items in the wire shape (`docs/rules/data-layer.md`).
 - Dates go only through the `date` object of `src/shared/utils/date.ts`, the one file that imports `dayjs`.
 - Every site-wide colour, font, radius and spacing value comes from `src/shared/styles/theme.ts`; no hex or font literal in modules or shared components.
-- Markup is accessible, to WCAG 2.2 AA. Screen readers, search engines and AI agents all read the semantic structure and the accessibility tree, not the pixels, so one discipline serves the three. Use the native element for the job (`button`, `a`, `nav`, `main`, `label`, headings in order under one `h1` per page) before a `div` with handlers, and add ARIA only where no native element fits. Every interactive control has an accessible name, every form field a label, every meaningful image an `alt` (a decorative one `alt=""`), and everything works by keyboard with a visible focus.
+- Markup is accessible, to WCAG 2.2 AA. Screen readers, search engines and AI agents all read the semantic structure and the accessibility tree, not the pixels, so one discipline serves the three. Use the native element for the job (`button`, `a`, `nav`, `main`, `label`, headings in order under one `h1` per page) before a `div` with handlers, and add ARIA only where no native element fits. Every interactive control has an accessible name, every form field a label, every meaningful image an `alt` (a decorative one `alt=""`), and everything works by keyboard with a visible focus. How the UI library meets this is in `docs/rules/ui.md`; the lint, the axe scan and the manual checks that enforce it are in `docs/rules/testing.md`.
 - Use the `@/*` import alias, strict TypeScript, JSDoc on exported functions, English comments.
 - Tests live in a `tests/` folder next to the code they cover, never beside the source file.
 - A new shared component gets its page in `docs/components/` and an index entry in the same change.
@@ -19,14 +19,15 @@ The rules in `docs/rules/` govern all new code here. Read this file, then the pa
 
 ## Task to doc
 
-| Task                                                                       | Read                                 |
-| -------------------------------------------------------------------------- | ------------------------------------ |
-| New folder, moving code between layers, a route, a provider, the API proxy | `docs/rules/architecture.md`         |
-| API call, query hook, query keys, errors, token, forms                     | `docs/rules/data-layer.md`           |
-| Tests, e2e, checks before calling done, shared-component pages             | `docs/rules/testing.md`              |
-| UI library, notifications, styles                                          | `docs/rules/ui.md`, `docs/styles.md` |
-| What shared pieces exist and how to use them                               | `docs/components/README.md`          |
-| Project overview, commands, index of all docs                              | `docs/README.md`                     |
+| Task                                                                       | Read                                        |
+| -------------------------------------------------------------------------- | ------------------------------------------- |
+| New folder, moving code between layers, a route, a provider, the API proxy | `docs/rules/architecture.md`                |
+| API call, query hook, query keys, errors, token, forms                     | `docs/rules/data-layer.md`                  |
+| Tests, e2e, checks before calling done, shared-component pages             | `docs/rules/testing.md`                     |
+| UI library, notifications, styles                                          | `docs/rules/ui.md`, `docs/styles.md`        |
+| Accessibility: markup, a new route or interactive element, the a11y checks | `docs/rules/ui.md`, `docs/rules/testing.md` |
+| What shared pieces exist and how to use them                               | `docs/components/README.md`                 |
+| Project overview, commands, index of all docs                              | `docs/README.md`                            |
 
 ## Documents and language
 
