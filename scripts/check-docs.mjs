@@ -12,6 +12,7 @@
  *   - every other docs/**.md page contains Han characters
  *   - the required paths of the target's type exist (REQUIRED_* below)
  *   - .gitignore covers `.env`
+ *   - a web project's docs/rules/ui.md has an `## Accessibility` heading
  *
  * Target types, detected from manifests: web (next or vite dependency), nest, fastify, fastapi, workspace
  * (pnpm-workspace.yaml plus contract/package.json) and monorepo (a composed
@@ -300,6 +301,21 @@ function checkLanguage(dir, label) {
 }
 
 /**
+ * Check that a web project's UI rule page has an `## Accessibility` section.
+ * A missing page is reported by checkPaths, so it is not reported twice.
+ *
+ * @param {string} dir Web project directory.
+ * @param {string} label Prefix for violation messages.
+ * @returns {string[]} Violations.
+ */
+function checkAccessibilitySection(dir, label) {
+  const file = path.join(dir, 'docs/rules/ui.md');
+  if (!fs.existsSync(file)) return [];
+  const hasHeading = /^## Accessibility[ \t]*$/m.test(fs.readFileSync(file, 'utf8'));
+  return hasHeading ? [] : [`${label}docs/rules/ui.md: missing the "## Accessibility" section`];
+}
+
+/**
  * Check that required paths exist.
  *
  * @param {string} dir Directory to check.
@@ -335,6 +351,7 @@ function checkPart(dir, type, label, standalone) {
     ...checkPaths(dir, required, label),
     ...checkLanguage(dir, label),
     ...checkLinks(dir, label),
+    ...(type === 'web' ? checkAccessibilitySection(dir, label) : []),
   ];
   if (standalone && !gitignoreCoversEnv(path.join(dir, '.gitignore')) && fs.existsSync(path.join(dir, '.gitignore'))) {
     out.push(`${label}.gitignore: does not cover .env`);

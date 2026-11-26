@@ -46,6 +46,16 @@ export interface Notification {
 - The hook needs the `UiProvider` mounted above it and throws without one. Tests that render a component using the hook use `renderWithProviders` (see `testing.md`).
 - The hook has its page `docs/components/useNotification.md` and an entry in `docs/components/README.md`.
 
+## Accessibility
+
+Without a library the markup is plain HTML elements, so WCAG 2.2 AA is met by the elements you choose. The checks that enforce it are in `testing.md`.
+
+- Names, labels and roles come from the native element and nothing else supplies them. A `button` or `a` has its role and keyboard behaviour; an icon-only one gets an `aria-label`. Every form field has a `label` tied to it (`htmlFor` and `id`, or the label wrapping the input); an error message is tied to its field with `aria-describedby` and the field carries `aria-invalid`. A dialog is a native `dialog` opened with `showModal()` and named with `aria-labelledby`.
+- Focus and keyboard: `global.css` sets no focus style, so the browser's own focus indicator shows. Do not write `outline: none` without a replacement; a replacement indicator keeps 3:1 against the colours around it.
+- Contrast: text meets 4.5:1 and interface parts such as borders of controls and icons meet 3:1. The palette in `theme.ts` today: `text` is 17.85:1 on `background`, `textSecondary` is 7.58:1 on `background` and 7.24:1 on `surface`, and `primary` is 5.17:1 on `background` and 4.94:1 on `surface`. `success` (3.15:1 on `surface`) and `warning` (3.04:1) meet the 3:1 for interface parts only, so use them for borders and icons and never as a text colour; `danger` is 4.62:1 on `surface`. Check a new colour pair before it enters `theme.ts`.
+- Target size: a pointer target is at least 24 by 24 CSS pixels. The scan reports one that is smaller.
+- Notifications: `UiProvider` keeps one `aria-live="polite"` region mounted and adds each message to it, so screen readers announce a message without moving focus. A message has no role and no close control and leaves after four seconds. The kind (success, error, warning, info) shows only as the accent colour and is not announced, so the message text says what happened.
+
 ## Forms
 
 Without a library, use plain elements with a zod schema per form. With a library, use its form components and keep field validation in the schema, with the server's `message` shown through the notification hook.

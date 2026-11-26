@@ -37,6 +37,18 @@ export interface Notification {
 - A message the user must act on later is a dialog, not a notification, because notifications dismiss themselves.
 - `toast` is a plain function, so the hook needs no provider to run; the host that shows toasts is mounted by `UiProvider`. A toast sent before the host mounts is shown once it does.
 
+## Accessibility
+
+WCAG 2.2 AA is met with HeroUI's components as follows (checked against `@heroui/react` 3.2.7, which builds on `react-aria-components`). The checks that enforce it are in `testing.md`.
+
+- Form fields: HeroUI's `TextField` is React Aria's, so the `Label`, the input and the `FieldError` placed inside it are tied together by the library. Every field carries a `Label`; a field with no visible label gets an `aria-label`.
+- Icon-only controls: pass `aria-label` on a `Button` that holds only an icon. HeroUI's own `CloseButton`, used by the modal and the toast, is named "Close" unless you pass a label.
+- Dialogs: `Modal.Dialog` is React Aria's `Dialog`, and it takes its name from a `Modal.Heading` inside it or from an `aria-label` or `aria-labelledby`. Every dialog has one of them; React Aria logs a console warning when it has none.
+- Focus: HeroUI draws a focus ring on its focusable components. Do not remove it with global CSS or per-use classes.
+- Contrast: text meets 4.5:1 and interface parts meet 3:1. In `theme.ts`, `text` (HeroUI's `--foreground`) is 17.85:1 on `background` and 17.06:1 on `surface`, `textSecondary` (`--muted`) is 7.58:1 on `background` and 7.24:1 on `surface`, and `primary` (`--accent`) is 5.17:1 on `background` and 4.94:1 on `surface`. A new colour pair is checked before it enters `theme.ts`.
+- Target size: a pointer target is at least 24 by 24 CSS pixels. The scan reports one that is smaller.
+- Notifications: the toast host is a `region` landmark with a name from React Aria, and each toast is announced through an element with `role="alert"`, with a close button named "Close". `UiProvider` shows at most three and the hook hides each after four seconds.
+
 ## Forms
 
 Add `react-hook-form`, `@hookform/resolvers` and `zod` with the first form. Use HeroUI's form components with `react-hook-form` and a zod schema through `zodResolver` from `@hookform/resolvers/zod`. Pass the field's error text to the component's invalid state. Keep field validation in the schema and show the server's `message` through the notification hook with `getErrorMessage`.

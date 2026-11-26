@@ -6,11 +6,12 @@ Tests guard a module's contract and the risky paths, not every branch.
 
 Run in this order, using the scripts of `package.json`:
 
-1. `pnpm lint`
+1. `pnpm lint` (this includes the accessibility rules; see "Accessibility")
 2. `pnpm format:check` (run `pnpm format` first to fix)
 3. `pnpm typecheck`
 4. `pnpm test`
-5. `pnpm test:e2e` when a route or a user journey changed
+5. `pnpm test:e2e` when a route, a user journey or the markup of a page changed (this includes the accessibility scan)
+6. A keyboard pass by hand when the change adds or alters an interactive element: Tab through it, check the order, the visible focus and that every control works without a mouse (see "What the scan cannot see")
 
 Do not run a production build while developing. Typecheck and lint cover application code; `pnpm build` belongs to the release pipeline. While working, run only the tests of the modules you touched (`pnpm exec vitest run src/modules/<feature>`); run the whole suite once when the work is finished.
 
@@ -37,6 +38,33 @@ Do not run a production build while developing. Typecheck and lint cover applica
 - Seed data through the API or a test database, never through another spec's leftovers; each spec is independent.
 - Credentials for e2e come from environment variables of the test stack; examples in specs use fake accounts such as `user@example.com`.
 - `playwright-report/` and `test-results/` are gitignored. The first run on a machine needs `pnpm exec playwright install chromium`.
+
+## Accessibility
+
+The always-rule is WCAG 2.2 AA. Two automatic checks guard it, and a third part stays manual. How the UI library meets the standard is in `docs/rules/ui.md`.
+
+### Lint
+
+- `pnpm lint` runs the recommended rule set of `eslint-plugin-jsx-a11y` on every `.ts` and `.tsx` file: a missing `alt`, an invalid `aria-*` attribute or role, a click handler on a non-interactive element, a label without a control, an unnamed heading or anchor.
+- Where the plugin comes from differs by framework, and the rule set does not. A Vite project registers the plugin through its flat recommended config in `eslint.config.mjs`. A Next.js project adds only that config's rules, because `eslint-config-next` already registers the plugin and a plugin registered twice fails.
+- The plugin's own recommended set turns three rules off (`anchor-ambiguous-text`, `control-has-associated-label`, `label-has-for`). That is the plugin's choice and stays; the scan and review cover those cases.
+- Fix a lint error in the markup. Disable a rule only on the line it concerns, with the reason written beside the disable comment (`// eslint-disable-next-line jsx-a11y/... -- <reason>`). A rule is never turned off in `eslint.config.mjs`.
+
+### The accessibility scan
+
+- `tests/e2e/a11y.spec.ts` opens each route of its `routes` constant in Chromium and runs axe (`@axe-core/playwright`) with the tags in its `tags` constant: `wcag2a`, `wcag2aa`, `wcag21a`, `wcag21aa` and `wcag22aa`, the WCAG 2.0, 2.1 and 2.2 level A and AA rules. The spec fails on any violation. No rule is disabled, and the scan includes colour contrast and, through `wcag22aa`, the 24-pixel target size.
+- The routes are `/` and `/no-such-page`, the two the template ships. A new route joins the `routes` list in the same change as the route.
+- A state behind interaction (an open dialog, a toast, an expanded menu, a form with errors) is not in that list. Scan it in the spec of the journey that reaches it: reach the state, then run `AxeBuilder` with the same tags and expect an empty violation list.
+- A UI overlay never replaces `a11y.spec.ts`, so every UI library is scanned by the same file. A page or component that fails is fixed where it lives. Do not exclude an element or disable a rule to get a pass; the one exception is an element the project does not own, such as a dev-server overlay, which is excluded by selector and with a comment saying why.
+
+### What the scan cannot see
+
+Lint and axe prove that markup is well formed, not that it is usable. Check these by hand, with the keyboard and with the page zoomed to 200 percent:
+
+- Keyboard order: Tab and Shift+Tab visit controls in reading order, nothing is skipped, and nothing traps focus except an open dialog.
+- Focus visibility: the focused control always shows a clear indicator, and no style removes the outline without replacing it.
+- Meaningful names: an accessible name exists for every control (the scan checks that), and it says what the control does ("Delete invoice", not "Button" or "Click here").
+- Focus after a change: opening a dialog moves focus into it, and closing it returns focus to the control that opened it.
 
 ## Shared component docs
 

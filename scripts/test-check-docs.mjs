@@ -31,6 +31,11 @@ function put(file, content) {
   fs.writeFileSync(file, content);
 }
 
+/** Rule pages whose fixture needs more than the default text. */
+const RULE_PAGES = {
+  'docs/rules/ui.md': '# UI\n\n## Accessibility\n\nEnglish only.\n',
+};
+
 /**
  * Create a required path: a directory when it has no extension, else a file
  * whose content fits its place (Chinese for record pages, English for rules).
@@ -43,7 +48,7 @@ function touch(dir, rel) {
   const full = path.join(dir, rel);
   if (!path.extname(rel)) fs.mkdirSync(full, { recursive: true });
   else if (rel.endsWith('.md')) {
-    put(full, rel.startsWith('docs/rules/') ? '# Rule\n\nEnglish only.\n' : '# 文件\n\n繁體中文內容。\n');
+    put(full, rel.startsWith('docs/rules/') ? RULE_PAGES[rel] ?? '# Rule\n\nEnglish only.\n' : '# 文件\n\n繁體中文內容。\n');
   } else put(full, '');
 }
 
@@ -216,6 +221,13 @@ test('a web template needs the notification hook, the error page and the test he
     fs.rmSync(path.join(dir, rel));
     failsWith(dir, new RegExp(`${rel.replace(/[.]/g, '\\.')}: required path missing`));
   }
+});
+
+test('a web ui rule page needs an Accessibility section', () => {
+  const dir = make('web');
+  passes(dir);
+  put(path.join(dir, 'docs/rules/ui.md'), '# UI\n\n## Accessibility notes\n\nEnglish only.\n');
+  failsWith(dir, /docs\/rules\/ui\.md: missing the "## Accessibility" section/);
 });
 
 test('a missing .gitignore, or one not covering .env, fails', () => {
