@@ -1190,6 +1190,19 @@ test('guard on real output: the web .env.example holds its old lines unchanged, 
   }
 });
 
+test('guard on real output: every web template lints and scans accessibility', () => {
+  const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+  for (const framework of ['next', 'vite']) {
+    const dir = path.join(root, 'templates', framework);
+    const manifest = JSON.parse(fs.readFileSync(path.join(dir, 'package.json'), 'utf8'));
+    assert.match(fs.readFileSync(path.join(dir, 'eslint.config.mjs'), 'utf8'), /jsx-a11y/, `${framework}: eslint.config.mjs names jsx-a11y`);
+    for (const name of ['@axe-core/playwright', 'eslint-plugin-jsx-a11y']) {
+      assert.match(manifest.devDependencies?.[name] ?? '', /^\d+\.\d+\.\d+$/, `${framework}: ${name} is pinned exactly`);
+    }
+    assert.ok(fs.existsSync(path.join(dir, 'tests/e2e/a11y.spec.ts')), `${framework}: tests/e2e/a11y.spec.ts exists`);
+  }
+});
+
 test('guard on real output: a web service with env_file, and a final stage with no USER, are reported', async () => {
   const { checkFinalUser, checkWebEnvFile } = await import(new URL('./docker-blocks.mjs', import.meta.url).href);
   for (const framework of ['next', 'vite']) {
